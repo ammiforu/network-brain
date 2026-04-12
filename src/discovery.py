@@ -285,40 +285,10 @@ class DeviceDiscovery:
 
     async def scan_arp_scan(self) -> list['Device']:
         """Scan network using arp-scan if available."""
-        devices = []
-        
-        try:
-            result = subprocess.run(
-                ["sudo", "arp-scan", "--localnet"],
-                capture_output=True, text=True, timeout=30
-            )
-            
-            for line in result.stdout.split("\n"):
-                parts = line.strip().split("\t")
-                if len(parts) >= 2 and self._is_valid_mac(parts[0]):
-                    mac = self._parse_mac(parts[0])
-                    ip = parts[1] if len(parts) > 1 else None
-                    hostname = parts[2] if len(parts) > 2 else None
-                    vendor = self.vendor_db.lookup(mac)
-                    device_type = self._infer_device_type(vendor, mac)
-                    
-                    device = Device(
-                        mac_address=mac,
-                        ip_address=ip,
-                        hostname=hostname,
-                        vendor=vendor,
-                        device_type=device_type,
-                        last_seen=datetime.now(),
-                        connection_state=ConnectionState.CONNECTED
-                    )
-                    devices.append(device)
-                    
-        except FileNotFoundError:
-            print("arp-scan not installed")
-        except Exception as e:
-            print(f"arp-scan error: {e}")
-        
-        return devices
+        # NOTE: Disabled for development - arp-scan requires sudo which can block startup
+        # To enable: configure sudo to allow arp-scan without password, or run as root
+        logger.debug("arp-scan disabled - requires sudo permissions")
+        return []
 
     def _is_valid_mac(self, mac: str) -> bool:
         """Check if string is a valid MAC address."""

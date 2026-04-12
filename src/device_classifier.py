@@ -123,13 +123,13 @@ class DeviceClassifier:
         Returns: (device_type, os_family, confidence_score)
         """
         # Handle None or non-dict input
-        if not device_data or not isinstance(device_data, dict):
+        if device_data is None or not isinstance(device_data, dict):
             return ("unknown", "unknown", 0.0)
         
-        vendor = device_data.get("vendor", "").strip()
-        hostname = device_data.get("hostname", "").strip().lower()
-        ip_address = device_data.get("ip_address", "").strip()
-        mac_address = device_data.get("mac_address", "")
+        vendor = (device_data.get("vendor") or "").strip()
+        hostname = (device_data.get("hostname") or "").strip().lower()
+        ip_address = (device_data.get("ip_address") or "").strip()
+        mac_address = device_data.get("mac_address") or ""
         
         device_type = "unknown"
         os_family = "unknown"

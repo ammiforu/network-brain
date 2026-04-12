@@ -27,22 +27,9 @@ def setup_logging():
         datefmt='%Y-%m-%d %H:%M:%S'
     )
     
-    # Add syslog handler (optional - skip if not available)
-    try:
-        # Try to connect to syslog (Unix socket on Linux/Mac, UDP on others)
-        # Use address list to avoid blocking on password prompt
-        syslog_handler = logging.handlers.SysLogHandler(address='/dev/log')
-        syslog_handler.setFormatter(logging.Formatter('%(name)s[%(process)d]: %(levelname)s: %(message)s'))
-        logger.addHandler(syslog_handler)
-    except (OSError, FileNotFoundError, PermissionError) as e:
-        # Fallback for systems without /dev/log or without permissions
-        try:
-            syslog_handler = logging.handlers.SysLogHandler(address=('localhost', 514), facility=logging.handlers.SysLogHandler.LOG_USER)
-            syslog_handler.setFormatter(logging.Formatter('%(name)s[%(process)d]: %(levelname)s: %(message)s'))
-            logger.addHandler(syslog_handler)
-        except Exception as e:
-            # If syslog is completely unavailable, just skip it - log to console/file only
-            pass
+    # Add syslog handler (optional - skipped to avoid blocking on permissions)
+    # Syslog can be added later if needed with proper permissions handling
+    # For now, we rely on console and file logging
     
     # Add console handler (stderr by default)
     console_handler = logging.StreamHandler()

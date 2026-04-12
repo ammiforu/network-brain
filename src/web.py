@@ -93,9 +93,12 @@ async def startup():
     alert_engine = AlertEngine(db, baseline_calc)
     logger.info("Anomaly detection and alerting initialized")
     
-    await monitor.start()
-    await traffic_monitor.start()
-    logger.info("Monitoring started")
+    try:
+        await monitor.start()
+        await traffic_monitor.start()
+        logger.info("Monitoring started")
+    except Exception as e:
+        logger.warning(f"Failed to start monitoring: {e}. Monitoring will not run until fixed.")
 
 
 @app.on_event("shutdown")
@@ -124,6 +127,22 @@ async def health_check():
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     """Main dashboard."""
+    # Check if database is connected
+    if db is None or db._pool is None:
+        return templates.TemplateResponse(
+            "index.html",
+            {
+                "request": request,
+                "summary": {"total_devices": 0, "packets_sent": 0, "packets_received": 0},
+                "devices": [],
+                "recent_events": [],
+                "total_traffic": 0,
+                "avg_traffic": 0,
+                "traffic_hours": [],
+                "error": "Database connection unavailable"
+            }
+        )
+    
     summary = await db.get_network_summary()
     devices = await db.get_all_devices()
     recent_events = await db.get_recent_events(hours=24, limit=20)

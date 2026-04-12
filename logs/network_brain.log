@@ -13,3 +13,27 @@
 2026-04-11 22:31:48 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
 2026-04-11 22:31:48 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
 2026-04-11 22:31:48 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:32:52 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:32:52 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+2026-04-11 22:32:52 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
+2026-04-11 22:32:52 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:33:19 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:33:19 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+2026-04-11 22:33:19 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
+2026-04-11 22:33:19 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:33:22 - network_brain - INFO - Monitoring started
+2026-04-11 22:33:35 - network_brain - INFO - Monitor loop cancelled
+2026-04-11 22:33:40 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:33:40 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+2026-04-11 22:33:40 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
+2026-04-11 22:33:40 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:34:10 - network_brain - INFO - Monitoring started
+2026-04-11 22:34:19 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:34:19 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+2026-04-11 22:34:19 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
+2026-04-11 22:34:19 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:35:15 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:35:15 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+2026-04-11 22:35:15 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
+2026-04-11 22:35:15 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:35:15 - network_brain - INFO - Monitoring started
