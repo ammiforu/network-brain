@@ -12,6 +12,8 @@ alembic>=1.13.0
 
 # Network
 python-nmap>=0.7.1
+aiohttp>=3.9.0
+mac-vendor-lookup>=0.1.15
 
 # LLM
 ollama>=0.3.0

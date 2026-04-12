@@ -375,3 +375,69 @@ DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
 2026-04-11 23:51:57 - network_brain - INFO - Successfully stored 10 devices
 2026-04-11 23:51:57 - network_brain - INFO - Monitor loop cancelled
 2026-04-11 23:51:57 - network_brain - INFO - Database connection closed
+2026-04-11 23:52:18 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 23:52:18 - network_brain - INFO - Database connected and initialized
+2026-04-11 23:52:18 - network_brain - INFO - Database connection established
+2026-04-11 23:52:19 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 23:52:19 - network_brain - INFO - Monitoring started
+2026-04-11 23:52:19 - network_brain - INFO - Running initial network discovery scan...
+2026-04-11 23:52:19 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-11 23:52:19 - network_brain - INFO - Successfully stored 10 devices
+2026-04-12 00:31:05 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-12 00:31:05 - network_brain - INFO - Database connected and initialized
+2026-04-12 00:31:05 - network_brain - INFO - Database connection established
+2026-04-12 00:31:05 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-12 00:31:06 - network_brain - ERROR - Monitor error (attempt 1): 'smartphone' is not a valid DeviceType
+Traceback (most recent call last):
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 74, in _monitor_loop
+    await self._check_changes()
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 92, in _check_changes
+    devices = await self.discovery.discover_all()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/network-brain/src/discovery.py", line 396, in discover_all
+    device.device_type = DeviceType(device_type)
+                         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/enum.py", line 757, in __call__
+    return cls.__new__(cls, value)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/enum.py", line 1171, in __new__
+    raise ve_exc
+ValueError: 'smartphone' is not a valid DeviceType
+2026-04-12 00:31:06 - network_brain - INFO - Monitoring started
+2026-04-12 00:31:06 - network_brain - INFO - Running initial network discovery scan...
+2026-04-12 00:31:07 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-12 00:31:07 - network_brain - INFO - Successfully stored 10 devices
+2026-04-12 00:31:38 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-12 00:31:38 - network_brain - INFO - Database connected and initialized
+2026-04-12 00:31:38 - network_brain - INFO - Database connection established
+2026-04-12 00:31:38 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-12 00:31:39 - network_brain - INFO - Monitoring started
+2026-04-12 00:31:39 - network_brain - INFO - Running initial network discovery scan...
+2026-04-12 00:31:40 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-12 00:31:41 - network_brain - INFO - Successfully stored 10 devices
+2026-04-12 00:32:59 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-12 00:32:59 - network_brain - INFO - Database connected and initialized
+2026-04-12 00:32:59 - network_brain - INFO - Database connection established
+2026-04-12 00:32:59 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-12 00:32:59 - network_brain - INFO - Monitoring started
+2026-04-12 00:32:59 - network_brain - INFO - Running initial network discovery scan...
+2026-04-12 00:32:59 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-12 00:32:59 - network_brain - INFO - Successfully stored 10 devices
+2026-04-12 00:33:24 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-12 00:33:24 - network_brain - INFO - Database connected and initialized
+2026-04-12 00:33:24 - network_brain - INFO - Database connection established
+2026-04-12 00:33:24 - network_brain - INFO - Attempting to update MAC vendor database...
+2026-04-12 00:33:24 - network_brain - INFO - Attempting to update MAC vendor database...
+2026-04-12 00:33:24 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-12 00:33:24 - network_brain - INFO - Monitoring started
+2026-04-12 00:33:24 - network_brain - INFO - Running initial network discovery scan...
+2026-04-12 00:33:24 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-12 00:33:24 - network_brain - INFO - Successfully stored 10 devices
+2026-04-12 00:34:12 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-12 00:34:13 - network_brain - INFO - Database connected and initialized
+2026-04-12 00:34:13 - network_brain - INFO - Database connection established
+2026-04-12 00:34:13 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-12 00:34:13 - network_brain - INFO - Monitoring started
+2026-04-12 00:34:13 - network_brain - INFO - Running initial network discovery scan...
+2026-04-12 00:34:13 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-12 00:34:13 - network_brain - INFO - Successfully stored 10 devices

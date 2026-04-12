@@ -17,8 +17,8 @@ class DeviceClassifier:
     # Device type keywords by vendor
     VENDOR_TYPE_MAP = {
         # Apple devices
-        "Apple": "smartphone",  # Default for Apple, refined by other signals
-        "iPhone": "smartphone",
+        "Apple": "phone",  # Default for Apple, refined by other signals
+        "iPhone": "phone",
         "iPad": "tablet",
         "MacBook": "laptop",
         "iMac": "desktop",
@@ -26,10 +26,10 @@ class DeviceClassifier:
         "AirPort": "network_device",
         
         # Google devices
-        "Google": "smartphone",
-        "Google Pixel": "smartphone",
+        "Google": "phone",
+        "Google Pixel": "phone",
         "Google Home": "iot",
-        "Android": "smartphone",
+        "Android": "phone",
         "Chromecast": "iot",
         
         # Microsoft/Windows
@@ -45,14 +45,14 @@ class DeviceClassifier:
         "Fire TV": "iot",
         
         # Xiaomi
-        "Xiaomi": "smartphone",
-        "Redmi": "smartphone",
+        "Xiaomi": "phone",
+        "Redmi": "phone",
         "Mi Band": "iot",
         "Mi Home": "iot",
         
         # Samsung
-        "Samsung": "smartphone",
-        "Galaxy": "smartphone",
+        "Samsung": "phone",
+        "Galaxy": "phone",
         "SmartTV": "tv",
         "Samsung TV": "tv",
         
@@ -181,7 +181,7 @@ class DeviceClassifier:
         
         # Heuristic: vendor name contains obvious type keywords
         if any(x in vendor_lower for x in ["phone", "mobile", "cellular"]):
-            return "smartphone", 0.8
+            return "phone", 0.8
         elif any(x in vendor_lower for x in ["pad", "tablet"]):
             return "tablet", 0.8
         elif any(x in vendor_lower for x in ["laptop", "book", "portable"]):
@@ -207,16 +207,16 @@ class DeviceClassifier:
         
         # Device type keywords in hostname
         patterns = {
-            "iphone": "smartphone",
+            "iphone": "phone",
             "ipad": "tablet",
             "macbook": "laptop",
             "imac": "desktop",
-            "pixel": "smartphone",
-            "galaxy": "smartphone",
-            "nexus": "smartphone",
-            "oneplus": "smartphone",
-            "redmi": "smartphone",
-            "poco": "smartphone",
+            "pixel": "phone",
+            "galaxy": "phone",
+            "nexus": "phone",
+            "oneplus": "phone",
+            "redmi": "phone",
+            "poco": "phone",
             "laptop": "laptop",
             "desktop": "desktop",
             "server": "server",
