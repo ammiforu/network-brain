@@ -97,6 +97,23 @@ async def startup():
         await monitor.start()
         await traffic_monitor.start()
         logger.info("Monitoring started")
+        
+        # Run initial device discovery
+        logger.info("Running initial network discovery scan...")
+        try:
+            discovered_devices = await discovery.discover_all()
+            if discovered_devices and db:
+                logger.info(f"Found {len(discovered_devices)} devices, storing in database...")
+                for device in discovered_devices:
+                    await db.upsert_device(device)
+                logger.info(f"Successfully stored {len(discovered_devices)} devices")
+            elif discovered_devices:
+                logger.warning("Found devices but database not available")
+            else:
+                logger.warning("No devices found in network discovery")
+        except Exception as e:
+            logger.error(f"Initial network discovery failed: {e}", exc_info=True)
+            
     except Exception as e:
         logger.warning(f"Failed to start monitoring: {e}. Monitoring will not run until fixed.")
 

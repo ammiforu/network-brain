@@ -106,3 +106,272 @@
 2026-04-11 22:46:27 - network_brain - INFO - Database connection established
 2026-04-11 22:46:27 - network_brain - INFO - Anomaly detection and alerting initialized
 2026-04-11 22:46:27 - network_brain - INFO - Monitoring started
+2026-04-11 23:10:57 - network_brain - ERROR - Monitor error (attempt 1): insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+Traceback (most recent call last):
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 74, in _monitor_loop
+    await self._check_changes()
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 104, in _check_changes
+    await self._handle_disconnect(mac)
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 151, in _handle_disconnect
+    await self.db.log_event(event)
+  File "/home/ammiforu/Projects/network-brain/src/db.py", line 170, in log_event
+    row = await conn.fetchrow("""
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 752, in fetchrow
+    data = await self._execute(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1873, in _execute
+    result, _ = await self.__execute(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1970, in __execute
+    result, stmt = await self._do_execute(
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 2036, in _do_execute
+    result = await executor(stmt, timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "asyncpg/protocol/protocol.pyx", line 205, in bind_execute
+asyncpg.exceptions.ForeignKeyViolationError: insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+2026-04-11 23:11:27 - network_brain - ERROR - Monitor error (attempt 2): insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+Traceback (most recent call last):
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 74, in _monitor_loop
+    await self._check_changes()
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 104, in _check_changes
+    await self._handle_disconnect(mac)
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 151, in _handle_disconnect
+    await self.db.log_event(event)
+  File "/home/ammiforu/Projects/network-brain/src/db.py", line 170, in log_event
+    row = await conn.fetchrow("""
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 752, in fetchrow
+    data = await self._execute(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1873, in _execute
+    result, _ = await self.__execute(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1970, in __execute
+    result, stmt = await self._do_execute(
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 2036, in _do_execute
+    result = await executor(stmt, timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "asyncpg/protocol/protocol.pyx", line 205, in bind_execute
+asyncpg.exceptions.ForeignKeyViolationError: insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+2026-04-11 23:11:57 - network_brain - ERROR - Monitor error (attempt 3): insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+Traceback (most recent call last):
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 74, in _monitor_loop
+    await self._check_changes()
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 104, in _check_changes
+    await self._handle_disconnect(mac)
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 151, in _handle_disconnect
+    await self.db.log_event(event)
+  File "/home/ammiforu/Projects/network-brain/src/db.py", line 170, in log_event
+    row = await conn.fetchrow("""
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 752, in fetchrow
+    data = await self._execute(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1873, in _execute
+    result, _ = await self.__execute(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1970, in __execute
+    result, stmt = await self._do_execute(
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 2036, in _do_execute
+    result = await executor(stmt, timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "asyncpg/protocol/protocol.pyx", line 205, in bind_execute
+asyncpg.exceptions.ForeignKeyViolationError: insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+2026-04-11 23:11:57 - network_brain - CRITICAL - Monitor failed 3 times in a row, entering backoff mode
+2026-04-11 23:15:57 - network_brain - ERROR - Monitor error (attempt 1): insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+Traceback (most recent call last):
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 74, in _monitor_loop
+    await self._check_changes()
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 104, in _check_changes
+    await self._handle_disconnect(mac)
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 151, in _handle_disconnect
+    await self.db.log_event(event)
+  File "/home/ammiforu/Projects/network-brain/src/db.py", line 170, in log_event
+    row = await conn.fetchrow("""
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 752, in fetchrow
+    data = await self._execute(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1873, in _execute
+    result, _ = await self.__execute(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1970, in __execute
+    result, stmt = await self._do_execute(
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 2036, in _do_execute
+    result = await executor(stmt, timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "asyncpg/protocol/protocol.pyx", line 205, in bind_execute
+asyncpg.exceptions.ForeignKeyViolationError: insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+2026-04-11 23:16:58 - network_brain - ERROR - Monitor error (attempt 1): insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+Traceback (most recent call last):
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 74, in _monitor_loop
+    await self._check_changes()
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 104, in _check_changes
+    await self._handle_disconnect(mac)
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 151, in _handle_disconnect
+    await self.db.log_event(event)
+  File "/home/ammiforu/Projects/network-brain/src/db.py", line 170, in log_event
+    row = await conn.fetchrow("""
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 752, in fetchrow
+    data = await self._execute(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1873, in _execute
+    result, _ = await self.__execute(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1970, in __execute
+    result, stmt = await self._do_execute(
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 2036, in _do_execute
+    result = await executor(stmt, timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "asyncpg/protocol/protocol.pyx", line 205, in bind_execute
+asyncpg.exceptions.ForeignKeyViolationError: insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+2026-04-11 23:17:28 - network_brain - ERROR - Monitor error (attempt 2): insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+Traceback (most recent call last):
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 74, in _monitor_loop
+    await self._check_changes()
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 104, in _check_changes
+    await self._handle_disconnect(mac)
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 151, in _handle_disconnect
+    await self.db.log_event(event)
+  File "/home/ammiforu/Projects/network-brain/src/db.py", line 170, in log_event
+    row = await conn.fetchrow("""
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 752, in fetchrow
+    data = await self._execute(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1873, in _execute
+    result, _ = await self.__execute(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1970, in __execute
+    result, stmt = await self._do_execute(
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 2036, in _do_execute
+    result = await executor(stmt, timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "asyncpg/protocol/protocol.pyx", line 205, in bind_execute
+asyncpg.exceptions.ForeignKeyViolationError: insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+2026-04-11 23:17:58 - network_brain - ERROR - Monitor error (attempt 3): insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+Traceback (most recent call last):
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 74, in _monitor_loop
+    await self._check_changes()
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 104, in _check_changes
+    await self._handle_disconnect(mac)
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 151, in _handle_disconnect
+    await self.db.log_event(event)
+  File "/home/ammiforu/Projects/network-brain/src/db.py", line 170, in log_event
+    row = await conn.fetchrow("""
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 752, in fetchrow
+    data = await self._execute(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1873, in _execute
+    result, _ = await self.__execute(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1970, in __execute
+    result, stmt = await self._do_execute(
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 2036, in _do_execute
+    result = await executor(stmt, timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "asyncpg/protocol/protocol.pyx", line 205, in bind_execute
+asyncpg.exceptions.ForeignKeyViolationError: insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+2026-04-11 23:17:58 - network_brain - CRITICAL - Monitor failed 3 times in a row, entering backoff mode
+2026-04-11 23:20:28 - network_brain - ERROR - Monitor error (attempt 4): insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+Traceback (most recent call last):
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 74, in _monitor_loop
+    await self._check_changes()
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 104, in _check_changes
+    await self._handle_disconnect(mac)
+  File "/home/ammiforu/Projects/network-brain/src/monitor.py", line 151, in _handle_disconnect
+    await self.db.log_event(event)
+  File "/home/ammiforu/Projects/network-brain/src/db.py", line 170, in log_event
+    row = await conn.fetchrow("""
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 752, in fetchrow
+    data = await self._execute(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1873, in _execute
+    result, _ = await self.__execute(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 1970, in __execute
+    result, stmt = await self._do_execute(
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ammiforu/Projects/venv/lib/python3.12/site-packages/asyncpg/connection.py", line 2036, in _do_execute
+    result = await executor(stmt, timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "asyncpg/protocol/protocol.pyx", line 205, in bind_execute
+asyncpg.exceptions.ForeignKeyViolationError: insert or update on table "events" violates foreign key constraint "events_device_mac_fkey"
+DETAIL:  Key (device_mac)=(d4:ab:61:2b:e6:f7) is not present in table "devices".
+2026-04-11 23:20:28 - network_brain - CRITICAL - Monitor failed 3 times in a row, entering backoff mode
+2026-04-11 23:48:47 - network_brain - ERROR - Error loading dashboard data: name 'Device' is not defined
+2026-04-11 23:48:58 - network_brain - ERROR - Error loading dashboard data: name 'Device' is not defined
+2026-04-11 23:51:34 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 23:51:34 - network_brain - INFO - Database connected and initialized
+2026-04-11 23:51:34 - network_brain - INFO - Database connection established
+2026-04-11 23:51:34 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 23:51:34 - network_brain - INFO - Monitoring started
+2026-04-11 23:51:34 - network_brain - INFO - Running initial network discovery scan...
+2026-04-11 23:51:34 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-11 23:51:34 - network_brain - INFO - Successfully stored 10 devices
+2026-04-11 23:51:46 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 23:51:46 - network_brain - INFO - Database connected and initialized
+2026-04-11 23:51:46 - network_brain - INFO - Database connection established
+2026-04-11 23:51:46 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 23:51:46 - network_brain - INFO - Monitoring started
+2026-04-11 23:51:46 - network_brain - INFO - Running initial network discovery scan...
+2026-04-11 23:51:46 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-11 23:51:46 - network_brain - INFO - Successfully stored 10 devices
+2026-04-11 23:51:46 - network_brain - INFO - Monitor loop cancelled
+2026-04-11 23:51:46 - network_brain - INFO - Database connection closed
+2026-04-11 23:51:49 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 23:51:49 - network_brain - INFO - Monitor loop cancelled
+2026-04-11 23:51:49 - network_brain - INFO - Database connection closed
+2026-04-11 23:51:49 - network_brain - INFO - Database connected and initialized
+2026-04-11 23:51:49 - network_brain - INFO - Database connection established
+2026-04-11 23:51:49 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 23:51:49 - network_brain - INFO - Monitoring started
+2026-04-11 23:51:49 - network_brain - INFO - Running initial network discovery scan...
+2026-04-11 23:51:49 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-11 23:51:49 - network_brain - INFO - Successfully stored 10 devices
+2026-04-11 23:51:51 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 23:51:51 - network_brain - INFO - Database connected and initialized
+2026-04-11 23:51:51 - network_brain - INFO - Database connection established
+2026-04-11 23:51:52 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 23:51:52 - network_brain - INFO - Monitoring started
+2026-04-11 23:51:52 - network_brain - INFO - Running initial network discovery scan...
+2026-04-11 23:51:52 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-11 23:51:52 - network_brain - INFO - Successfully stored 10 devices
+2026-04-11 23:51:52 - network_brain - INFO - Monitor loop cancelled
+2026-04-11 23:51:52 - network_brain - INFO - Database connection closed
+2026-04-11 23:51:57 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 23:51:57 - network_brain - INFO - Database connected and initialized
+2026-04-11 23:51:57 - network_brain - INFO - Database connection established
+2026-04-11 23:51:57 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 23:51:57 - network_brain - INFO - Monitoring started
+2026-04-11 23:51:57 - network_brain - INFO - Running initial network discovery scan...
+2026-04-11 23:51:57 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-11 23:51:57 - network_brain - INFO - Successfully stored 10 devices
+2026-04-11 23:51:57 - network_brain - INFO - Monitor loop cancelled
+2026-04-11 23:51:57 - network_brain - INFO - Database connection closed

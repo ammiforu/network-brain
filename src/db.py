@@ -9,6 +9,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Optional
 from contextlib import asynccontextmanager
+from .schemas import Device, DeviceType, ConnectionState, Event, Session, TrafficStatsData
 
 
 logger = logging.getLogger('network_brain')
