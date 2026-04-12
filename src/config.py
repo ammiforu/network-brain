@@ -86,36 +86,63 @@ def load_config() -> NetworkBrainConfig:
             yaml_config = yaml_data.get("network_brain", {})
     
     # Database configuration from environment or YAML
-    database_url = os.getenv("DATABASE_URL") or yaml_config.get("database", {}).get("url")
+    # Check environment first, then yaml_config
+    database_url = os.getenv("DATABASE_URL")
+    if not database_url and yaml_config:
+        # Try to get from YAML - could be a string (file path) or dict with 'url' key
+        db_config = yaml_config.get("database", {})
+        if isinstance(db_config, str):
+            # Old format: database is a file path, convert to PostgreSQL URL
+            database_url = f"postgresql://postgres:postgres@localhost:5432/network_brain"
+        elif isinstance(db_config, dict):
+            # Newer format: database is a dict with url key
+            database_url = db_config.get("url")
+    
     if not database_url:
         # Default to PostgreSQL for compatibility with existing code
         database_url = "postgresql://postgres:postgres@localhost:5432/network_brain"
     
+    # Safely get database pool settings (handle case where database might be a string)
+    db_config = yaml_config.get("database", {})
+    if not isinstance(db_config, dict):
+        db_config = {}
+    
     database = DatabaseConfig(
         url=database_url,
-        pool_min_size=yaml_config.get("database", {}).get("pool_min_size", 2),
-        pool_max_size=yaml_config.get("database", {}).get("pool_max_size", 10),
-        command_timeout=yaml_config.get("database", {}).get("command_timeout", 60),
+        pool_min_size=db_config.get("pool_min_size", 2),
+        pool_max_size=db_config.get("pool_max_size", 10),
+        command_timeout=db_config.get("command_timeout", 60),
     )
     
-    # Ollama configuration
-    ollama_base_url = os.getenv("OLLAMA_BASE_URL") or yaml_config.get("llm", {}).get("base_url", "http://localhost:11434")
-    ollama_model = os.getenv("OLLAMA_MODEL") or yaml_config.get("llm", {}).get("model", "llama3.2")
+    # Ollama configuration - safely handle nested gets
+    llm_config = yaml_config.get("llm", {})
+    if not isinstance(llm_config, dict):
+        llm_config = {}
+    
+    ollama_base_url = os.getenv("OLLAMA_BASE_URL") or llm_config.get("base_url", "http://localhost:11434")
+    ollama_model = os.getenv("OLLAMA_MODEL") or llm_config.get("model", "llama3.2")
     
     ollama = OllamaConfig(
         base_url=ollama_base_url,
         model=ollama_model,
-        temperature=yaml_config.get("llm", {}).get("temperature", 0.3),
+        temperature=llm_config.get("temperature", 0.3),
     )
     
-    # Web configuration
+    # Web configuration - safely handle nested gets
+    web_config = yaml_config.get("web", {})
+    if not isinstance(web_config, dict):
+        web_config = {}
+    
     web = WebConfig(
-        host=os.getenv("WEB_HOST") or yaml_config.get("web", {}).get("host", "0.0.0.0"),
-        port=int(os.getenv("WEB_PORT") or yaml_config.get("web", {}).get("port", 8080)),
+        host=os.getenv("WEB_HOST") or web_config.get("host", "0.0.0.0"),
+        port=int(os.getenv("WEB_PORT") or web_config.get("port", 8080)),
     )
     
     # Discovery configuration
     discovery_cfg = yaml_config.get("discovery", {})
+    if not isinstance(discovery_cfg, dict):
+        discovery_cfg = {}
+    
     discovery = DiscoveryConfig(
         interface=os.getenv("NETWORK_INTERFACE") or discovery_cfg.get("interface", "auto"),
         scan_interval=discovery_cfg.get("scan_interval", 300),
@@ -128,6 +155,9 @@ def load_config() -> NetworkBrainConfig:
     
     # Logging configuration
     logging_cfg = yaml_config.get("logging", {})
+    if not isinstance(logging_cfg, dict):
+        logging_cfg = {}
+    
     logging = LoggingConfig(
         level=os.getenv("LOG_LEVEL") or logging_cfg.get("level", "INFO"),
         file=logging_cfg.get("file", "logs/network_brain.log"),

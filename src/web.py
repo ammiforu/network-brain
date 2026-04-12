@@ -76,8 +76,8 @@ async def startup():
         await db.connect()
         logger.info("Database connection established")
     except Exception as e:
-        logger.error(f"Failed to connect to database: {e}")
-        raise
+        logger.warning(f"Failed to connect to database: {e}. Server will run without database. APIs will return 503 Service Unavailable.")
+        # Continue without raising - allows dashboard to load even if DB is down
     
     discovery = DeviceDiscovery()
     monitor = EventMonitor(db, check_interval=config.discovery.monitor_interval)
