@@ -26,6 +26,23 @@ Rules
 - **Safe Side-Effects**: Before running external commands that modify remote state (creating repos, pushing, installing packages), send a one-line preamble describing the action.
 - **Transparent Reporting**: After each major step (draft, save, test, commit, push), provide a concise progress update and final status. Include any errors verbatim and proposed fixes.
 
+## Available Skills
+
+The following specialized skills are installed in `.github/skills/` and will be automatically loaded by Copilot when relevant:
+
+| Skill | When to Load | Use Case |
+|-------|-------------|----------|
+| **product-architect** | When building product roadmaps, writing PRDs, planning MVPs, doing security audits, creating financial models, or strategic planning | Complete product development system with 31 agents and 23 frameworks |
+| **zola-ai-solana** | When implementing blockchain features, DeFi agents, Telegram/Twitter bots, or Solana integration | Autonomous DeFi agent architecture with secure wallet management and cluster switching |
+| **jdb-mcp-debugging** | When debugging Java applications, inspecting runtime state, or analyzing execution flow | Java debugging via JDB-MCP with breakpoint setting and variable inspection |
+| **save-article** | When archiving web articles or managing content for knowledge bases | Web article saving and formatting for Obsidian vaults |
+
+## Skill Loading Rules
+
+- **Auto-Detection**: Copilot will automatically detect requests that match skill descriptions and load the appropriate skill
+- **No Manual Invocation Needed**: Skills are self-contained; users do not need to explicitly request them
+- **Multi-Skill**: Multiple skills may load for complex requests (e.g., product design + security = product-architect + jdb-mcp for testing)
+
 Acceptance Criteria
 - The task is complete with passing tests or an explicit, documented plan to fix failing tests.
 - A commit exists that contains the change and was pushed, or a documented, reproducible push plan is provided.
