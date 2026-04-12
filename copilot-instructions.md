@@ -25,6 +25,14 @@ Rules
   - If the workspace is not a git repository, initialize one (`git init`), commit, and attempt to create a private remote using the GitHub CLI if available (`gh repo create <name> --private --source=. --remote=origin --push`). If `gh` is not available or unauthenticated, instruct the user with exact commands to create a private repo and push.
 - **Safe Side-Effects**: Before running external commands that modify remote state (creating repos, pushing, installing packages), send a one-line preamble describing the action.
 - **Transparent Reporting**: After each major step (draft, save, test, commit, push), provide a concise progress update and final status. Include any errors verbatim and proposed fixes.
+- **Token Efficiency**: Do not waste tokens on unnecessary information. Show only essential details:
+  - Omit verbose explanations; be direct and concise.
+  - Skip filler acknowledgments ("Sounds good", "I will now", "Let me think").
+  - Only include error messages, code snippets, and results that are relevant to the task.
+  - For long output, summarize: if tests produce 100 lines, show pass/fail + 2–3 key failures. Full output available on request.
+  - No repetition: don't restate unchanged plans or previously provided context.
+  - Prefer bullets and code blocks over prose when possible.
+  - Example: Instead of "I will now read the file to understand its structure", just read and act.
 
 ## Available Skills
 
