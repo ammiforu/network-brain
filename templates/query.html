@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Query - Network Brain</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">Network Brain</div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/devices">Devices</a>
+            <a href="/events">Events</a>
+            <a href="/stats">Statistics</a>
+            <a href="/query" class="active">Query</a>
+        </div>
+    </nav>
+
+    <main>
+        <h1>Natural Language Query</h1>
+        
+        <div class="card">
+            <p style="color: #94a3b8; margin-bottom: 1rem;">
+                Ask questions about your network in natural language. 
+                For example: "What devices connected today?" or "Who used the most bandwidth?"
+            </p>
+            
+            <form method="post">
+                <input type="text" name="question" placeholder="Ask about your network..." 
+                       value="{{ question or '' }}" required autofocus>
+                <button type="submit">Ask</button>
+            </form>
+        </div>
+
+        {% if answer %}
+        <div class="panel">
+            <h3>Question:</h3>
+            <p style="color: #38bdf8;">{{ question }}</p>
+            
+            <h3 style="margin-top: 1rem;">Answer:</h3>
+            <p>{{ answer }}</p>
+            
+            {% if query_time %}
+            <p style="margin-top: 1rem; color: #64748b; font-size: 0.875rem;">
+                Query time: {{ query_time }}ms
+            </p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="card" style="margin-top: 1.5rem;">
+            <h2>Example Questions</h2>
+            <ul style="list-style: none; margin-top: 1rem;">
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #334155;">
+                    <strong>"What devices are currently online?"</strong>
+                </li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #334155;">
+                    <strong>"When was the last time my laptop connected?"</strong>
+                </li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #334155;">
+                    <strong>"Show me bandwidth usage for the past week."</strong>
+                </li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #334155;">
+                    <strong>"Who connects to my network most frequently?"</strong>
+                </li>
+                <li style="padding: 0.5rem 0;">
+                    <strong>"Are there any new devices I haven't seen before?"</strong>
+                </li>
+            </ul>
+        </div>
+    </main>
+
+    <footer>
+        <p>Network Brain • {{ now.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    </footer>
+</body>
+</html>

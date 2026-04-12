@@ -1,0 +1,25 @@
+[
+  {
+    "mac": "b8:27:eb:12:34:56",
+    "ip": "192.168.8.10",
+    "hostname": "raspberrypi",
+    "vendor": "Raspberry Pi",
+    "os": "Raspbian",
+    "open_ports": [
+      22,
+      80
+    ],
+    "first_seen": "2026-04-10T19:42:26.219135+00:00"
+  },
+  {
+    "mac": "f4:5f:d8:11:22:33",
+    "ip": "192.168.8.20",
+    "hostname": "phone-xy",
+    "vendor": "Google",
+    "os": "Android",
+    "open_ports": [
+      443
+    ],
+    "first_seen": "2026-04-10T19:42:26.219178+00:00"
+  }
+]

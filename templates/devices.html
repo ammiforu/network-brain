@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devices - Network Brain</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">Network Brain</div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/devices" class="active">Devices</a>
+            <a href="/events">Events</a>
+            <a href="/stats">Statistics</a>
+            <a href="/query">Query</a>
+        </div>
+    </nav>
+
+    <main>
+        <h1>Network Devices</h1>
+        
+        <button onclick="scanNetwork()" class="btn">🔄 Scan Network</button>
+        
+        <div class="card" style="margin-top: 1rem;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Vendor</th>
+                        <th>Type</th>
+                        <th>IP Address</th>
+                        <th>MAC Address</th>
+                        <th>Hostname</th>
+                        <th>Last Seen</th>
+                        <th>Sessions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for device in devices %}
+                    <tr>
+                        <td>
+                            {% if device.connection_state.value == 'connected' %}
+                            <span class="status online">●</span>
+                            {% else %}
+                            <span class="status offline">○</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ device.vendor or 'Unknown' }}</td>
+                        <td>{{ device.device_type.value }}</td>
+                        <td>{{ device.ip_address or 'N/A' }}</td>
+                        <td style="font-family: monospace;">{{ device.mac_address }}</td>
+                        <td>{{ device.hostname or 'N/A' }}</td>
+                        <td>{{ device.last_seen.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ device.total_sessions }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <p>Network Brain • {{ now.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    </footer>
+
+    <script>
+        async function scanNetwork() {
+            const btn = document.querySelector('.btn');
+            btn.textContent = 'Scanning...';
+            btn.disabled = true;
+            
+            await fetch('/api/scan', { method: 'POST' });
+            location.reload();
+        }
+    </script>
+</body>
+</html>

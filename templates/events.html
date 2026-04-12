@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events - Network Brain</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">Network Brain</div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/devices">Devices</a>
+            <a href="/events" class="active">Events</a>
+            <a href="/stats">Statistics</a>
+            <a href="/query">Query</a>
+        </div>
+    </nav>
+
+    <main>
+        <h1>Network Events</h1>
+        
+        <div class="filter-bar">
+            <form method="get">
+                <label>Show events from last</label>
+                <input type="number" name="hours" value="{{ hours }}" min="1" max="168" style="width: 80px;">
+                <label>hours</label>
+                <button type="submit">Filter</button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Event Type</th>
+                        <th>Device MAC</th>
+                        <th>IP Address</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                    <tr>
+                        <td>{{ event.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td>
+                            <span class="event-type {{ event.event_type }}">
+                                {{ event.event_type }}
+                            </span>
+                        </td>
+                        <td style="font-family: monospace;">{{ event.device_mac }}</td>
+                        <td>{{ event.ip_address or 'N/A' }}</td>
+                        <td>{{ event.details or '' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            {% if not events %}
+            <p style="text-align: center; padding: 2rem; color: #64748b;">No events recorded.</p>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer>
+        <p>Network Brain • {{ now.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    </footer>
+</body>
+</html>

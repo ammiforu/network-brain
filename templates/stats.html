@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistics - Network Brain</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">Network Brain</div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/devices">Devices</a>
+            <a href="/events">Events</a>
+            <a href="/stats" class="active">Statistics</a>
+            <a href="/query">Query</a>
+        </div>
+    </nav>
+
+    <main>
+        <h1>Network Statistics</h1>
+        
+        <div class="filter-bar">
+            <form method="get">
+                <label>Analysis period:</label>
+                <input type="number" name="days" value="{{ days }}" min="1" max="30" style="width: 80px;">
+                <label>days</label>
+                <button type="submit">Update</button>
+            </form>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ usage.get('total_mb_received', 0) }} MB</div>
+                <div class="stat-label">Data Received</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ usage.get('total_mb_sent', 0) }} MB</div>
+                <div class="stat-label">Data Sent</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ usage.get('total_devices', 0) }}</div>
+                <div class="stat-label">Devices</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ usage.get('total_sessions', 0) }}</div>
+                <div class="stat-label">Total Sessions</div>
+            </div>
+        </div>
+
+        <div class="two-column">
+            <div class="card">
+                <h2>Most Active Devices</h2>
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Vendor</th>
+                            <th>Hostname</th>
+                            <th>Score</th>
+                            <th>Sessions</th>
+                            <th>Uptime (h)</th>
+                            <th>Data (MB)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for device in rankings %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ device.vendor or 'Unknown' }}</td>
+                            <td>{{ device.hostname or 'N/A' }}</td>
+                            <td>{{ device.activity_score }}</td>
+                            <td>{{ device.total_sessions }}</td>
+                            <td>{{ device.uptime_hours }}</td>
+                            <td>{{ device.data_mb }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>Traffic Over Time</h2>
+                <div id="traffic-chart" style="height: 300px; display: flex; align-items: flex-end; gap: 2px; padding: 1rem 0;">
+                    {% for t in traffic[-24:] %}
+                    <div style="flex: 1; background: #3b82f6; min-height: 5px;" 
+                         title="{{ t.hour }}: {{ ((t.bytes_sent + t.bytes_received) / 1024 / 1024) | round(2) }} MB"
+                         data-mb="{{ ((t.bytes_sent + t.bytes_received) / 1024 / 1024) | round(2) }}">
+                    </div>
+                    {% endfor %}
+                </div>
+                <p style="text-align: center; color: #64748b; font-size: 0.875rem;">
+                    Last 24 hours
+                </p>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 1.5rem;">
+            <h2>Device Types Breakdown</h2>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
+                {% for dtype, count in usage.get('device_type_breakdown', {}).items() %}
+                <div style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; min-width: 120px; text-align: center;">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #38bdf8;">{{ count }}</div>
+                    <div style="color: #94a3b8; text-transform: capitalize;">{{ dtype }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Network Brain • {{ now.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    </footer>
+</body>
+</html>

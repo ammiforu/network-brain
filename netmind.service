@@ -1,0 +1,14 @@
+[Unit]
+Description=NETMIND – Autonomous 24/7 AI Network Brain
+After=network.target
+
+[Service]
+Type=simple
+User=netmind
+WorkingDirectory=/home/ammiforu/Projects/network-brain
+EnvironmentFile=/home/ammiforu/Projects/network-brain/.env
+ExecStart=/home/ammiforu/Projects/network-brain/venv/bin/uvicorn src.main:app --host 0.0.0.0 --port 8080
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

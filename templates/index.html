@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Brain</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">Network Brain</div>
+        <div class="nav-links">
+            <a href="/" class="active">Dashboard</a>
+            <a href="/devices">Devices</a>
+            <a href="/events">Events</a>
+            <a href="/stats">Statistics</a>
+            <a href="/query">Query</a>
+        </div>
+    </nav>
+
+    <main>
+        <h1>Network Dashboard</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ summary.get('total_devices', 0) }}</div>
+                <div class="stat-label">Total Devices</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ summary.get('active_devices', 0) }}</div>
+                <div class="stat-label">Active Now</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ summary.get('total_sessions', 0) }}</div>
+                <div class="stat-label">Total Sessions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ total_traffic_mb }} MB</div>
+                <div class="stat-label">Traffic (24h)</div>
+            </div>
+        </div>
+
+        <div class="two-column">
+            <div class="card">
+                <h2>Active Devices</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Vendor</th>
+                            <th>IP Address</th>
+                            <th>Last Seen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for device in devices[:10] %}
+                        <tr>
+                            <td>
+                                {% if device.connection_state.value == 'connected' %}
+                                <span class="status online">●</span>
+                                {% else %}
+                                <span class="status offline">○</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ device.vendor or 'Unknown' }}</td>
+                            <td>{{ device.ip_address or 'N/A' }}</td>
+                            <td>{{ device.last_seen.strftime('%H:%M') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <a href="/devices" class="link">View all devices →</a>
+            </div>
+
+            <div class="card">
+                <h2>Recent Events</h2>
+                <div class="event-list">
+                    {% for event in events[:10] %}
+                    <div class="event-item">
+                        <span class="event-type {{ event.event_type }}">{{ event.event_type }}</span>
+                        <span class="event-mac">{{ event.device_mac[:17] }}</span>
+                        <span class="event-time">{{ event.timestamp.strftime('%H:%M') }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <a href="/events" class="link">View all events →</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Network Brain • {{ now.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    </footer>
+
+    <script>
+        async function refreshData() {
+            const res = await fetch('/api/summary');
+            const data = await res.json();
+            document.querySelector('.stat-card:nth-child(1) .stat-value').textContent = data.total_devices || 0;
+            document.querySelector('.stat-card:nth-child(2) .stat-value').textContent = data.active_devices || 0;
+            document.querySelector('.stat-card:nth-child(3) .stat-value').textContent = data.total_sessions || 0;
+        }
+        setInterval(refreshData, 30000);
+    </script>
+</body>
+</html>
