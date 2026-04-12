@@ -250,7 +250,7 @@ class Database:
         async with self._pool.acquire() as conn:
             rows = await conn.fetch("""
                 SELECT * FROM events 
-                WHERE timestamp >= NOW() - INTERVAL '$1 hours'
+                WHERE timestamp >= NOW() - MAKE_INTERVAL(hours := $1)
                 ORDER BY timestamp DESC LIMIT $2
             """, hours, limit)
             
@@ -269,19 +269,19 @@ class Database:
         async with self._pool.acquire() as conn:
             events = await conn.fetch("""
                 SELECT * FROM events WHERE device_mac = $1
-                AND timestamp >= NOW() - INTERVAL '$2 days'
+                AND timestamp >= NOW() - MAKE_INTERVAL(days := $2)
                 ORDER BY timestamp DESC
             """, mac_address, days)
             
             sessions = await conn.fetch("""
                 SELECT * FROM sessions WHERE device_mac = $1
-                AND started_at >= NOW() - INTERVAL '$2 days'
+                AND started_at >= NOW() - MAKE_INTERVAL(days := $2)
                 ORDER BY started_at DESC
             """, mac_address, days)
             
             traffic = await conn.fetch("""
                 SELECT * FROM traffic_stats WHERE device_mac = $1
-                AND hour >= NOW() - INTERVAL '$2 days'
+                AND hour >= NOW() - MAKE_INTERVAL(days := $2)
                 ORDER BY hour DESC
             """, mac_address, days)
             
@@ -330,7 +330,7 @@ class Database:
                     SUM(bytes_sent) as total_sent,
                     SUM(bytes_received) as total_recv
                 FROM traffic_stats
-                WHERE hour >= NOW() - INTERVAL '$1 hours'
+                WHERE hour >= NOW() - MAKE_INTERVAL(hours := $1)
                 GROUP BY hour_bucket
                 ORDER BY hour_bucket
             """, hours)

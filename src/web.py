@@ -129,38 +129,56 @@ async def index(request: Request):
     """Main dashboard."""
     # Check if database is connected
     if db is None or db._pool is None:
-        return templates.TemplateResponse(
-            "index.html",
-            {
-                "request": request,
-                "summary": {"total_devices": 0, "packets_sent": 0, "packets_received": 0},
-                "devices": [],
-                "recent_events": [],
-                "total_traffic": 0,
-                "avg_traffic": 0,
-                "traffic_hours": [],
-                "error": "Database connection unavailable"
-            }
-        )
-    
-    summary = await db.get_network_summary()
-    devices = await db.get_all_devices()
-    recent_events = await db.get_recent_events(hours=24, limit=20)
-    traffic = await db.get_traffic_by_hour(hours=24)
-    
-    total_traffic = sum(t["bytes_sent"] + t["bytes_received"] for t in traffic)
-    
-    return templates.TemplateResponse(
-        "index.html",
-        {
+        context = {
             "request": request,
-            "summary": summary,
-            "devices": devices,
-            "events": recent_events,
-            "total_traffic_mb": round(total_traffic / (1024 * 1024), 2),
+            "summary": {
+                "total_devices": 0,
+                "active_devices": 0,
+                "total_sessions": 0,
+                "packets_sent": 0,
+                "packets_received": 0
+            },
+            "devices": [],
+            "events": [],
+            "total_traffic_mb": 0,
             "now": datetime.now()
         }
-    )
+        return templates.TemplateResponse(request, "index.html", context)
+    
+    try:
+        summary = await db.get_network_summary()
+        devices = await db.get_all_devices()
+        recent_events = await db.get_recent_events(hours=24, limit=20)
+        traffic = await db.get_traffic_by_hour(hours=24)
+        
+        total_traffic = sum(t["bytes_sent"] + t["bytes_received"] for t in traffic)
+    except Exception as e:
+        logger.error(f"Error loading dashboard data: {e}")
+        context = {
+            "request": request,
+            "summary": {
+                "total_devices": 0,
+                "active_devices": 0,
+                "total_sessions": 0,
+                "packets_sent": 0,
+                "packets_received": 0
+            },
+            "devices": [],
+            "events": [],
+            "total_traffic_mb": 0,
+            "now": datetime.now()
+        }
+        return templates.TemplateResponse(request, "index.html", context)
+    
+    context = {
+        "request": request,
+        "summary": summary,
+        "devices": devices,
+        "events": recent_events,
+        "total_traffic_mb": round(total_traffic / (1024 * 1024), 2),
+        "now": datetime.now()
+    }
+    return templates.TemplateResponse(request, "index.html", context)
 
 
 @app.get("/devices", response_class=HTMLResponse)
@@ -168,6 +186,7 @@ async def devices_page(request: Request):
     """Devices page."""
     devices = await db.get_all_devices()
     return templates.TemplateResponse(
+        request,
         "devices.html",
         {"request": request, "devices": devices, "now": datetime.now()}
     )
@@ -178,6 +197,7 @@ async def events_page(request: Request, hours: int = 24):
     """Events page."""
     events = await db.get_recent_events(hours=hours)
     return templates.TemplateResponse(
+        request,
         "events.html",
         {"request": request, "events": events, "hours": hours, "now": datetime.now()}
     )
@@ -191,6 +211,7 @@ async def stats_page(request: Request, days: int = 7):
     traffic = await db.get_traffic_by_hour(hours=days * 24)
     
     return templates.TemplateResponse(
+        request,
         "stats.html",
         {
             "request": request,
@@ -207,6 +228,7 @@ async def stats_page(request: Request, days: int = 7):
 async def query_page(request: Request):
     """Natural language query page."""
     return templates.TemplateResponse(
+        request,
         "query.html",
         {"request": request, "answer": None, "now": datetime.now()}
     )
@@ -234,6 +256,7 @@ async def anomalies_page(request: Request):
             anomaly_objs.append(AnomalyObj(anomaly))
     
     return templates.TemplateResponse(
+        request,
         "anomalies.html",
         {
             "request": request,
@@ -252,6 +275,7 @@ async def query_submit(request: Request, question: str = Form(...)):
     """Handle query submission."""
     result = await llm.query(question)
     return templates.TemplateResponse(
+        request,
         "query.html",
         {
             "request": request,

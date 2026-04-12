@@ -37,3 +37,72 @@
 2026-04-11 22:35:15 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
 2026-04-11 22:35:15 - network_brain - INFO - Anomaly detection and alerting initialized
 2026-04-11 22:35:15 - network_brain - INFO - Monitoring started
+2026-04-11 22:36:02 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:36:02 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+2026-04-11 22:36:02 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
+2026-04-11 22:36:02 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:36:02 - network_brain - INFO - Monitoring started
+2026-04-11 22:36:39 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:36:39 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+2026-04-11 22:36:39 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
+2026-04-11 22:36:39 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:36:39 - network_brain - INFO - Monitoring started
+2026-04-11 22:36:39 - network_brain - INFO - Monitor loop cancelled
+2026-04-11 22:41:53 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:41:53 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+2026-04-11 22:41:53 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
+2026-04-11 22:41:53 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:41:53 - network_brain - INFO - Monitoring started
+2026-04-11 22:41:55 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:41:55 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+2026-04-11 22:41:55 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
+2026-04-11 22:41:55 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:41:55 - network_brain - INFO - Monitoring started
+2026-04-11 22:41:55 - network_brain - INFO - Monitor loop cancelled
+2026-04-11 22:42:03 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:42:03 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+2026-04-11 22:42:03 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
+2026-04-11 22:42:03 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:42:03 - network_brain - INFO - Monitoring started
+2026-04-11 22:42:19 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:42:19 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+2026-04-11 22:42:19 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
+2026-04-11 22:42:19 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:42:19 - network_brain - INFO - Monitoring started
+2026-04-11 22:42:31 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:42:31 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+2026-04-11 22:42:31 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
+2026-04-11 22:42:31 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:42:31 - network_brain - INFO - Monitoring started
+2026-04-11 22:42:31 - network_brain - INFO - Monitor loop cancelled
+2026-04-11 22:42:39 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:42:39 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+2026-04-11 22:42:39 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
+2026-04-11 22:42:39 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:42:39 - network_brain - INFO - Monitoring started
+2026-04-11 22:43:45 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:43:45 - network_brain - ERROR - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+2026-04-11 22:43:45 - network_brain - WARNING - Failed to connect to database: [Errno 111] Connect call failed ('127.0.0.1', 5432). Server will run without database. APIs will return 503 Service Unavailable.
+2026-04-11 22:43:45 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:43:45 - network_brain - INFO - Monitoring started
+2026-04-11 22:44:54 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:44:54 - network_brain - INFO - Database connected and initialized
+2026-04-11 22:44:54 - network_brain - INFO - Database connection established
+2026-04-11 22:44:54 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:44:54 - network_brain - INFO - Monitoring started
+2026-04-11 22:45:00 - network_brain - ERROR - Error loading dashboard data: could not determine data type of parameter $1
+2026-04-11 22:45:23 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:45:23 - network_brain - INFO - Database connected and initialized
+2026-04-11 22:45:23 - network_brain - INFO - Database connection established
+2026-04-11 22:45:23 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:45:23 - network_brain - INFO - Monitoring started
+2026-04-11 22:45:49 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:45:49 - network_brain - INFO - Database connected and initialized
+2026-04-11 22:45:49 - network_brain - INFO - Database connection established
+2026-04-11 22:45:49 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:45:49 - network_brain - INFO - Monitoring started
+2026-04-11 22:46:27 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:46:27 - network_brain - INFO - Database connected and initialized
+2026-04-11 22:46:27 - network_brain - INFO - Database connection established
+2026-04-11 22:46:27 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:46:27 - network_brain - INFO - Monitoring started

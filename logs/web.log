@@ -1,0 +1,11 @@
+INFO:     Started server process [565796]
+INFO:     Waiting for application startup.
+2026-04-11 22:46:27 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-11 22:46:27 - network_brain - INFO - Database connected and initialized
+2026-04-11 22:46:27 - network_brain - INFO - Database connection established
+2026-04-11 22:46:27 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-11 22:46:27 - network_brain - INFO - Monitoring started
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+INFO:     127.0.0.1:54834 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54834 - "GET /static/style.css HTTP/1.1" 200 OK

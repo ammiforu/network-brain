@@ -88,15 +88,26 @@ def load_config() -> NetworkBrainConfig:
     # Database configuration from environment or YAML
     # Check environment first, then yaml_config
     database_url = os.getenv("DATABASE_URL")
-    if not database_url and yaml_config:
-        # Try to get from YAML - could be a string (file path) or dict with 'url' key
-        db_config = yaml_config.get("database", {})
-        if isinstance(db_config, str):
-            # Old format: database is a file path, convert to PostgreSQL URL
-            database_url = f"postgresql://postgres:postgres@localhost:5432/network_brain"
-        elif isinstance(db_config, dict):
-            # Newer format: database is a dict with url key
-            database_url = db_config.get("url")
+    
+    if not database_url:
+        # Try to build from individual POSTGRES_* environment variables
+        postgres_host = os.getenv("POSTGRES_HOST")
+        postgres_port = os.getenv("POSTGRES_PORT", "5432")
+        postgres_db = os.getenv("POSTGRES_DB", "network_brain")
+        postgres_user = os.getenv("POSTGRES_USER", "postgres")
+        postgres_password = os.getenv("POSTGRES_PASSWORD", "postgres")
+        
+        if postgres_host:
+            database_url = f"postgresql://{postgres_user}:{postgres_password}@{postgres_host}:{postgres_port}/{postgres_db}"
+        elif yaml_config:
+            # Try to get from YAML - could be a string (file path) or dict with 'url' key
+            db_config = yaml_config.get("database", {})
+            if isinstance(db_config, str):
+                # Old format: database is a file path, convert to PostgreSQL URL
+                database_url = f"postgresql://postgres:postgres@localhost:5432/network_brain"
+            elif isinstance(db_config, dict):
+                # Newer format: database is a dict with url key
+                database_url = db_config.get("url")
     
     if not database_url:
         # Default to PostgreSQL for compatibility with existing code
