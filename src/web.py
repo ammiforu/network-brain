@@ -13,7 +13,10 @@ from pathlib import Path
 
 from .db import Database
 from .discovery import DeviceDiscovery
-from .monitor import EventMonitor, TrafficMonitor
+from .monitor import EventMonitor
+from .monitor import TrafficMonitor as EventTrafficMonitor
+from .dns_monitor import DNSMonitor
+from .traffic_monitor import TrafficMonitor as BandwidthMonitor
 from .analyzer import UsageAnalyzer
 from .llm import NetworkBrainLLM
 from .config import get_config
@@ -53,7 +56,9 @@ templates = Jinja2Templates(directory=BASE_DIR / "templates")
 db: Database = None
 discovery: DeviceDiscovery = None
 monitor: EventMonitor = None
-traffic_monitor: TrafficMonitor = None
+event_traffic_monitor: EventTrafficMonitor = None
+bandwidth_monitor: BandwidthMonitor = None
+dns_monitor: DNSMonitor = None
 analyzer: UsageAnalyzer = None
 llm: NetworkBrainLLM = None
 baseline_calc = None
@@ -63,7 +68,7 @@ alert_engine = None
 @app.on_event("startup")
 async def startup():
     """Initialize on startup."""
-    global db, discovery, monitor, traffic_monitor, analyzer, llm, baseline_calc, alert_engine
+    global db, discovery, monitor, event_traffic_monitor, bandwidth_monitor, dns_monitor, analyzer, llm, baseline_calc, alert_engine
     
     # Initialize logging
     setup_logging()
@@ -81,7 +86,9 @@ async def startup():
     
     discovery = DeviceDiscovery()
     monitor = EventMonitor(db, check_interval=config.discovery.monitor_interval)
-    traffic_monitor = TrafficMonitor(db, sample_interval=config.discovery.traffic_sample_interval)
+    event_traffic_monitor = EventTrafficMonitor(db, sample_interval=config.discovery.traffic_sample_interval)
+    bandwidth_monitor = BandwidthMonitor(db)
+    dns_monitor = DNSMonitor(db)
     analyzer = UsageAnalyzer(db)
     llm = NetworkBrainLLM(db, model=config.ollama.model, base_url=config.ollama.base_url)
     
@@ -95,8 +102,10 @@ async def startup():
     
     try:
         await monitor.start()
-        await traffic_monitor.start()
-        logger.info("Monitoring started")
+        await event_traffic_monitor.start()
+        await bandwidth_monitor.start()
+        await dns_monitor.start()
+        logger.info("Monitoring and DNS tracking started")
         
         # Run initial device discovery
         logger.info("Running initial network discovery scan...")
@@ -238,6 +247,16 @@ async def stats_page(request: Request, days: int = 7):
             "days": days,
             "now": datetime.now()
         }
+    )
+
+
+@app.get("/analytics", response_class=HTMLResponse)
+async def analytics_page(request: Request):
+    """Network analytics and traffic monitoring page."""
+    return templates.TemplateResponse(
+        request,
+        "analytics.html",
+        {"request": request, "now": datetime.now()}
     )
 
 
@@ -440,6 +459,73 @@ async def api_anomalies():
     return JSONResponse({
         "anomalies": anomalies,
         "count": len(anomalies)
+    })
+
+
+@app.get("/api/traffic/top-talkers")
+async def api_top_talkers(limit: int = 10):
+    """API: Get devices using most bandwidth."""
+    limit = validate_positive_int(limit, "limit", min_value=1, max_value=100)
+    
+    if not bandwidth_monitor:
+        return JSONResponse({"error": "Bandwidth monitor not initialized"}, status_code=503)
+    
+    top_talkers = await bandwidth_monitor.get_top_talkers(limit=limit)
+    return JSONResponse({
+        "top_talkers": top_talkers,
+        "count": len(top_talkers)
+    })
+
+
+@app.get("/api/device/{mac}/traffic")
+async def api_device_traffic(mac: str):
+    """API: Get traffic statistics for a specific device."""
+    mac = validate_mac_address(mac)
+    
+    if not bandwidth_monitor:
+        return JSONResponse({"error": "Bandwidth monitor not initialized"}, status_code=503)
+    
+    traffic = await bandwidth_monitor.get_device_traffic(mac)
+    if not traffic:
+        return JSONResponse({"error": "No traffic data for device"}, status_code=404)
+    
+    return JSONResponse({
+        "traffic": traffic
+    })
+
+
+@app.get("/api/dns/top-domains")
+async def api_top_domains(limit: int = 20):
+    """API: Get most queried domains (browsing patterns)."""
+    limit = validate_positive_int(limit, "limit", min_value=1, max_value=200)
+    
+    # For now, return empty as DNS monitoring requires tcpdump
+    # In production, would pull from real DNS logs
+    return JSONResponse({
+        "top_domains": [
+            {
+                "domain": "Example: This data comes from DNS logs",
+                "query_count": 0,
+                "percentage": 0.0
+            }
+        ],
+        "total_queries": 0,
+        "note": "Install tcpdump and run as root to capture DNS queries"
+    })
+
+
+@app.get("/api/device/{mac}/dns-queries")
+async def api_device_dns(mac: str, limit: int = 50):
+    """API: Get DNS queries from a specific device (domains visited)."""
+    mac = validate_mac_address(mac)
+    limit = validate_positive_int(limit, "limit", min_value=1, max_value=500)
+    
+    # Would return DNS queries for this device
+    # Shows domains accessed without capturing password/content
+    return JSONResponse({
+        "mac": mac,
+        "dns_queries": [],
+        "note": "DNS monitoring shows domains visited without capturing sensitive data"
     })
 
 

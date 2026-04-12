@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Analytics - Network Brain</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .analytics-card {
+            background: #1e1e2e;
+            border: 1px solid #3a3a5c;
+            border-radius: 8px;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+        
+        .analytics-card h3 {
+            margin-top: 0;
+            color: #61dafb;
+            border-bottom: 2px solid #61dafb;
+            padding-bottom: 10px;
+        }
+        
+        .traffic-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .traffic-list li {
+            padding: 10px;
+            margin: 5px 0;
+            background: #2d2d4a;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .traffic-list .device-name {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        .traffic-list .traffic-data {
+            text-align: right;
+            color: #4a9eff;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #3a3a5c;
+            border-radius: 4px;
+            margin: 8px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #61dafb, #4a9eff);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .dns-info {
+            background: #2d2d4a;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            border-left: 4px solid #61dafb;
+        }
+        
+        .info-box {
+            background: #2d2d4a;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            border-left: 4px solid #ffa500;
+            color: #ffa500;
+        }
+        
+        .note {
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        .empty-state {
+            text-align: center;
+            color: #888;
+            padding: 30px;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo">Network Brain</a>
+            <ul>
+                <li><a href="/">Dashboard</a></li>
+                <li><a href="/devices">Devices</a></li>
+                <li><a href="/events">Events</a></li>
+                <li><a href="/stats">Statistics</a></li>
+                <li><a href="/analytics" class="active">Analytics</a></li>
+                <li><a href="/anomalies">Anomalies</a></li>
+                <li><a href="/query">Query</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            <h1>Network Analytics</h1>
+            
+            <div class="analytics-grid">
+                <!-- Bandwidth Usage -->
+                <div class="analytics-card">
+                    <h3>🌐 Top Bandwidth Users</h3>
+                    <div id="top-talkers">
+                        <div class="empty-state">Loading...</div>
+                    </div>
+                    <div class="note">
+                        Shows devices using the most bandwidth. Legal network analytics.
+                    </div>
+                </div>
+
+                <!-- Domain Access (DNS) -->
+                <div class="analytics-card">
+                    <h3>🔍 Most Visited Domains</h3>
+                    <div id="top-domains">
+                        <div class="dns-info">
+                            <strong>DNS Monitoring Status:</strong>
+                            <p>To capture DNS queries (showing which domains each device visits):</p>
+                            <ul style="margin: 10px 0; padding-left: 20px;">
+                                <li>Install tcpdump: <code style="background: #1a1a2e; padding: 2px 6px; border-radius: 2px;">sudo apt install tcpdump</code></li>
+                                <li>Or install dnsmasq and configure logging</li>
+                            </ul>
+                            <p style="color: #61dafb; font-weight: bold; margin-top: 15px;">✓ Legal & Privacy-Compliant</p>
+                            <p style="font-size: 12px; margin: 5px 0;">DNS monitoring shows which domains are accessed without capturing passwords, cookies, or content.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- What's Possible -->
+                <div class="analytics-card">
+                    <h3>✅ What You CAN Monitor Legally</h3>
+                    <ul style="padding-left: 20px;">
+                        <li><strong>DNS Queries</strong> - Which domains are visited</li>
+                        <li><strong>Bandwidth Usage</strong> - How much data each device uses</li>
+                        <li><strong>Protocol Detection</strong> - Whether it's HTTP/HTTPS, FTP, VPN, etc.</li>
+                        <li><strong>Connection Patterns</strong> - IP addresses and ports used</li>
+                        <li><strong>Traffic Anomalies</strong> - Unusual network behavior</li>
+                        <li><strong>Device Activity</strong> - Connect/disconnect events</li>
+                        <li><strong>Session Duration</strong> - How long devices stay connected</li>
+                    </ul>
+                </div>
+
+                <!-- What's NOT Possible -->
+                <div class="analytics-card">
+                    <h3>❌ What You CANNOT Monitor</h3>
+                    <div class="info-box">
+                        <strong>⚠️ Illegal Activities:</strong>
+                        <ul style="padding-left: 20px; margin-top: 10px;">
+                            <li>Passwords & login credentials</li>
+                            <li>Cookie interception</li>
+                            <li>HTTPS/TLS decryption (without victim's key)</li>
+                            <li>Website page content (encrypted)</li>
+                            <li>Email content or messages</li>
+                            <li>Private browsing data</li>
+                        </ul>
+                        <p style="margin-top: 15px; font-size: 12px;">
+                            These activities violate wiretapping laws (ECPA, GDPR, CCPA) and are federal crimes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Documentation -->
+            <div style="margin-top: 40px;">
+                <h2>📡 Analytics API Endpoints</h2>
+                <div style="background: #2d2d4a; padding: 20px; border-radius: 8px; color: #61dafb;">
+                    <p><strong>Get Top Bandwidth Users:</strong></p>
+                    <code style="display: block; background: #1a1a2e; padding: 10px; border-radius: 4px; margin: 10px 0;">
+                        GET /api/traffic/top-talkers?limit=10
+                    </code>
+
+                    <p style="margin-top: 20px;"><strong>Get Device Traffic:</strong></p>
+                    <code style="display: block; background: #1a1a2e; padding: 10px; border-radius: 4px; margin: 10px 0;">
+                        GET /api/device/{mac}/traffic
+                    </code>
+
+                    <p style="margin-top: 20px;"><strong>Get DNS Queries for Device:</strong></p>
+                    <code style="display: block; background: #1a1a2e; padding: 10px; border-radius: 4px; margin: 10px 0;">
+                        GET /api/device/{mac}/dns-queries?limit=50
+                    </code>
+
+                    <p style="margin-top: 20px;"><strong>Get Top Domains:</strong></p>
+                    <code style="display: block; background: #1a1a2e; padding: 10px; border-radius: 4px; margin: 10px 0;">
+                        GET /api/dns/top-domains?limit=20
+                    </code>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Network Brain &bull; <span id="current-time"></span></p>
+    </footer>
+
+    <script>
+        async function loadAnalytics() {
+            try {
+                // Load top talkers (bandwidth)
+                const talkerRes = await fetch('/api/traffic/top-talkers?limit=10');
+                if (talkerRes.ok) {
+                    const data = await talkerRes.json();
+                    displayTopTalkers(data.top_talkers);
+                }
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+
+        function displayTopTalkers(talkers) {
+            const container = document.getElementById('top-talkers');
+            
+            if (!talkers || talkers.length === 0) {
+                container.innerHTML = '<div class="empty-state">No traffic data available yet</div>';
+                return;
+            }
+
+            const maxBytes = Math.max(...talkers.map(t => t.total_bytes));
+            
+            let html = '<ul class="traffic-list">';
+            talkers.forEach(talker => {
+                const percentage = (talker.total_bytes / maxBytes) * 100;
+                const ip = talker.ip_address || 'Unknown';
+                html += `
+                    <li>
+                        <div style="flex: 1;">
+                            <div class="device-name">${talker.mac_address}</div>
+                            <div style="font-size: 12px; color: #888; margin: 5px 0;">${ip}</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${percentage}%"></div>
+                            </div>
+                        </div>
+                        <div class="traffic-data">
+                            <div>${talker.mb_total} MB</div>
+                            <div style="font-size: 12px; color: #888;">
+                                ↑${talker.mb_sent} ↓${talker.mb_received}
+                            </div>
+                        </div>
+                    </li>
+                `;
+            });
+            html += '</ul>';
+            container.innerHTML = html;
+        }
+
+        function updateTime() {
+            document.getElementById('current-time').textContent = new Date().toLocaleString();
+        }
+
+        // Initial load and auto-refresh
+        loadAnalytics();
+        updateTime();
+        setInterval(loadAnalytics, 30000);  // Refresh every 30 seconds
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+</html>

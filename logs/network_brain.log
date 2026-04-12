@@ -441,3 +441,48 @@ ValueError: 'smartphone' is not a valid DeviceType
 2026-04-12 00:34:13 - network_brain - INFO - Running initial network discovery scan...
 2026-04-12 00:34:13 - network_brain - INFO - Found 10 devices, storing in database...
 2026-04-12 00:34:13 - network_brain - INFO - Successfully stored 10 devices
+2026-04-12 00:40:27 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-12 00:40:27 - network_brain - INFO - Database connected and initialized
+2026-04-12 00:40:27 - network_brain - INFO - Database connection established
+2026-04-12 00:40:27 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-12 00:40:27 - network_brain - INFO - DNS monitor started
+2026-04-12 00:40:27 - network_brain - INFO - Monitoring and DNS tracking started
+2026-04-12 00:40:27 - network_brain - INFO - Running initial network discovery scan...
+2026-04-12 00:40:27 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-12 00:40:27 - network_brain - INFO - Successfully stored 10 devices
+2026-04-12 00:41:08 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-12 00:41:08 - network_brain - INFO - Database connected and initialized
+2026-04-12 00:41:08 - network_brain - INFO - Database connection established
+2026-04-12 00:41:08 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-12 00:41:08 - network_brain - INFO - Traffic monitor started
+2026-04-12 00:41:08 - network_brain - INFO - DNS monitor started
+2026-04-12 00:41:08 - network_brain - INFO - Monitoring and DNS tracking started
+2026-04-12 00:41:08 - network_brain - INFO - Running initial network discovery scan...
+2026-04-12 00:41:08 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-12 00:41:19 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-12 00:41:19 - network_brain - INFO - Database connected and initialized
+2026-04-12 00:41:19 - network_brain - INFO - Database connection established
+2026-04-12 00:41:19 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-12 00:41:19 - network_brain - INFO - Traffic monitor started
+2026-04-12 00:41:19 - network_brain - INFO - DNS monitor started
+2026-04-12 00:41:19 - network_brain - INFO - Monitoring and DNS tracking started
+2026-04-12 00:41:19 - network_brain - INFO - Running initial network discovery scan...
+2026-04-12 00:41:19 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-12 00:41:25 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-12 00:41:25 - network_brain - INFO - Database connected and initialized
+2026-04-12 00:41:25 - network_brain - INFO - Database connection established
+2026-04-12 00:41:25 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-12 00:41:25 - network_brain - INFO - Traffic monitor started
+2026-04-12 00:41:25 - network_brain - INFO - DNS monitor started
+2026-04-12 00:41:25 - network_brain - INFO - Monitoring and DNS tracking started
+2026-04-12 00:41:25 - network_brain - INFO - Running initial network discovery scan...
+2026-04-12 00:41:25 - network_brain - INFO - Found 10 devices, storing in database...
+2026-04-12 00:41:37 - network_brain - INFO - Starting Network Brain web interface on 0.0.0.0:8080
+2026-04-12 00:41:37 - network_brain - INFO - Database connected and initialized
+2026-04-12 00:41:37 - network_brain - INFO - Database connection established
+2026-04-12 00:41:37 - network_brain - INFO - Anomaly detection and alerting initialized
+2026-04-12 00:41:37 - network_brain - INFO - Traffic monitor started
+2026-04-12 00:41:37 - network_brain - INFO - DNS monitor started
+2026-04-12 00:41:37 - network_brain - INFO - Monitoring and DNS tracking started
+2026-04-12 00:41:37 - network_brain - INFO - Running initial network discovery scan...
+2026-04-12 00:41:37 - network_brain - INFO - Found 10 devices, storing in database...
