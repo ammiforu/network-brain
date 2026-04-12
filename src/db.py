@@ -3,37 +3,61 @@ PostgreSQL database for persistent storage of network knowledge.
 """
 import asyncio
 import asyncpg
+import logging
 
-from .models.base import Base
+
 from datetime import datetime, timezone
 from typing import Optional
 from contextlib import asynccontextmanager
 
 
+logger = logging.getLogger('network_brain')
 
 
 class Database:
     """Async PostgreSQL database for network brain."""
 
-    def __init__(self, dsn: str = "postgresql://postgres:postgres@10.244.253.21:5432/network_brain"):
+    def __init__(self, dsn: str = None):
+        if dsn is None:
+            from .config import get_config
+            dsn = get_config().database.url
+        
         self.dsn = dsn
         self._pool: Optional[asyncpg.Pool] = None
 
     async def connect(self):
         """Initialize database connection pool and create tables."""
-        self._pool = await asyncpg.create_pool(
-            self.dsn,
-            min_size=2,
-            max_size=10,
-            command_timeout=60
-        )
-        async with self._pool.acquire() as conn:
-            await self._create_tables(conn)
+        try:
+            self._pool = await asyncpg.create_pool(
+                self.dsn,
+                min_size=2,
+                max_size=10,
+                command_timeout=60
+            )
+            async with self._pool.acquire() as conn:
+                await self._create_tables(conn)
+            logger.info("Database connected and initialized")
+        except Exception as e:
+            logger.error(f"Failed to connect to database: {e}")
+            raise
 
     async def close(self):
         """Close database connection pool."""
         if self._pool:
             await self._pool.close()
+            logger.info("Database connection closed")
+
+    async def health_check(self) -> bool:
+        """Check if database connection is healthy."""
+        if not self._pool:
+            return False
+        
+        try:
+            result = await self._pool.fetchval('SELECT 1')
+            return result == 1
+        except Exception as e:
+            logger.error(f"Database health check failed: {e}")
+            return False
 
     @asynccontextmanager
     async def transaction(self):
@@ -367,3 +391,116 @@ class Database:
         if isinstance(val, datetime):
             return val.replace(tzinfo=timezone.utc) if val.tzinfo is None else val
         return datetime.fromisoformat(str(val))
+
+    # ==================== ANOMALY & ALERTING METHODS ====================
+
+    async def record_baseline(self, mac: str, time_of_day: str, day_type: str, stats: dict) -> None:
+        """Record traffic baseline for a device at a specific time."""
+        async with self._pool.acquire() as conn:
+            await conn.execute("""
+                INSERT INTO device_baselines (device_mac, time_of_day, day_of_week, 
+                    avg_bytes_sent, avg_bytes_received, std_dev_sent, std_dev_received, updated_at)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
+                ON CONFLICT (device_mac, time_of_day, day_of_week) DO UPDATE SET
+                    avg_bytes_sent = EXCLUDED.avg_bytes_sent,
+                    avg_bytes_received = EXCLUDED.avg_bytes_received,
+                    std_dev_sent = EXCLUDED.std_dev_sent,
+                    std_dev_received = EXCLUDED.std_dev_received,
+                    updated_at = NOW()
+            """,
+                mac, time_of_day, day_type,
+                stats.get("avg_sent"), stats.get("avg_received"),
+                stats.get("std_dev_sent"), stats.get("std_dev_received")
+            )
+
+    async def detect_anomaly(self, mac: str, anomaly_type: str, severity: str,
+                            description: str, baseline: float = None, observed: float = None) -> int:
+        """Log a detected network anomaly."""
+        async with self._pool.acquire() as conn:
+            row = await conn.fetchrow("""
+                INSERT INTO anomalies (device_mac, anomaly_type, severity, description,
+                    baseline_value, observed_value, confidence_score)
+                VALUES ($1, $2, $3, $4, $5, $6, 0.85)
+                RETURNING id
+            """,
+                mac, anomaly_type, severity, description, baseline, observed
+            )
+            logger.warning(f"Anomaly detected: {anomaly_type} on {mac} - {description}")
+            return row["id"]
+
+    async def create_alert(self, mac: str, alert_type: str, title: str,
+                          threshold: float = None, current: float = None, severity: str = "warning") -> int:
+        """Create an active alert."""
+        async with self._pool.acquire() as conn:
+            row = await conn.fetchrow("""
+                INSERT INTO alerts (device_mac, alert_type, title, threshold_value, 
+                    current_value, severity, status)
+                VALUES ($1, $2, $3, $4, $5, $6, 'active')
+                RETURNING id
+            """,
+                mac, alert_type, title, threshold, current, severity
+            )
+            logger.warning(f"Alert created: {title} - {severity}")
+            return row["id"]
+
+    async def resolve_alert(self, alert_id: int) -> None:
+        """Mark an alert as resolved."""
+        async with self._pool.acquire() as conn:
+            await conn.execute("""
+                UPDATE alerts SET status = 'resolved', resolved_at = NOW()
+                WHERE id = $1
+            """, alert_id)
+
+    async def acknowledge_alert(self, alert_id: int) -> None:
+        """Mark an alert as acknowledged."""
+        async with self._pool.acquire() as conn:
+            await conn.execute("""
+                UPDATE alerts SET status = 'acknowledged', acknowledged_at = NOW()
+                WHERE id = $1
+            """, alert_id)
+
+    async def get_active_anomalies(self, limit: int = 50) -> list[dict]:
+        """Get unresolved anomalies."""
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT * FROM anomalies
+                WHERE resolved_at IS NULL
+                ORDER BY severity DESC, detected_at DESC
+                LIMIT $1
+            """, limit)
+            return [dict(row) for row in rows]
+
+    async def get_active_alerts(self, limit: int = 50) -> list[dict]:
+        """Get active alerts."""
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT * FROM alerts
+                WHERE status = 'active'
+                ORDER BY severity DESC, created_at DESC
+                LIMIT $1
+            """, limit)
+            return [dict(row) for row in rows]
+
+    async def get_device_baseline(self, mac: str, time_of_day: str, day_type: str) -> dict:
+        """Get traffic baseline for a device."""
+        async with self._pool.acquire() as conn:
+            row = await conn.fetchrow("""
+                SELECT * FROM device_baselines
+                WHERE device_mac = $1 AND time_of_day = $2 AND day_of_week = $3
+            """, mac, time_of_day, day_type)
+            return dict(row) if row else None
+
+    async def update_device_classification(self, mac: str, os_family: str = None, 
+                                          open_ports: list = None, confidence: float = None) -> None:
+        """Update device classification metadata."""
+        async with self._pool.acquire() as conn:
+            await conn.execute("""
+                UPDATE devices
+                SET os_family = COALESCE($2, os_family),
+                    open_ports = COALESCE($3, open_ports),
+                    confidence_score = COALESCE($4, confidence_score),
+                    last_scan_time = NOW()
+                WHERE mac_address = $1
+            """,
+                mac, os_family, open_ports, confidence
+            )

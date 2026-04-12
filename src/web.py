@@ -1,7 +1,9 @@
 """
 Network Brain Web Interface.
 """
-from fastapi import FastAPI, Request, Form
+import logging
+import re
+from fastapi import FastAPI, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -14,6 +16,33 @@ from .discovery import DeviceDiscovery
 from .monitor import EventMonitor, TrafficMonitor
 from .analyzer import UsageAnalyzer
 from .llm import NetworkBrainLLM
+from .config import get_config
+from .logging_config import setup_logging
+
+
+logger = logging.getLogger('network_brain')
+
+# Validation patterns
+MAC_ADDRESS_PATTERN = re.compile(r'^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$')
+
+
+def validate_mac_address(mac: str) -> str:
+    """Validate and normalize MAC address format."""
+    mac = mac.strip()
+    if not MAC_ADDRESS_PATTERN.match(mac):
+        raise HTTPException(status_code=422, detail=f"Invalid MAC address format: {mac}")
+    return mac
+
+
+def validate_positive_int(value: int, name: str, min_value: int = 1, max_value: int = 365) -> int:
+    """Validate that an integer is within acceptable range."""
+    if value < min_value or value > max_value:
+        raise HTTPException(
+            status_code=422, 
+            detail=f"{name} must be between {min_value} and {max_value}, got {value}"
+        )
+    return value
+
 
 app = FastAPI(title="Network Brain")
 
@@ -27,24 +56,46 @@ monitor: EventMonitor = None
 traffic_monitor: TrafficMonitor = None
 analyzer: UsageAnalyzer = None
 llm: NetworkBrainLLM = None
+baseline_calc = None
+alert_engine = None
 
 
 @app.on_event("startup")
 async def startup():
     """Initialize on startup."""
-    global db, discovery, monitor, traffic_monitor, analyzer, llm
+    global db, discovery, monitor, traffic_monitor, analyzer, llm, baseline_calc, alert_engine
     
-    db = Database("data/network_brain.db")
-    await db.connect()
+    # Initialize logging
+    setup_logging()
+    
+    config = get_config()
+    logger.info(f"Starting Network Brain web interface on {config.web.host}:{config.web.port}")
+    
+    try:
+        db = Database(config.database.url)
+        await db.connect()
+        logger.info("Database connection established")
+    except Exception as e:
+        logger.error(f"Failed to connect to database: {e}")
+        raise
     
     discovery = DeviceDiscovery()
-    monitor = EventMonitor(db, check_interval=30)
-    traffic_monitor = TrafficMonitor(db, sample_interval=60)
+    monitor = EventMonitor(db, check_interval=config.discovery.monitor_interval)
+    traffic_monitor = TrafficMonitor(db, sample_interval=config.discovery.traffic_sample_interval)
     analyzer = UsageAnalyzer(db)
-    llm = NetworkBrainLLM(db)
+    llm = NetworkBrainLLM(db, model=config.ollama.model, base_url=config.ollama.base_url)
+    
+    # Initialize intelligent detection systems
+    from .baseline import BaselineCalculator
+    from .alerts import AlertEngine
+    
+    baseline_calc = BaselineCalculator(db)
+    alert_engine = AlertEngine(db, baseline_calc)
+    logger.info("Anomaly detection and alerting initialized")
     
     await monitor.start()
     await traffic_monitor.start()
+    logger.info("Monitoring started")
 
 
 @app.on_event("shutdown")
@@ -56,6 +107,18 @@ async def shutdown():
         await traffic_monitor.stop()
     if db:
         await db.close()
+
+
+@app.get("/health")
+async def health_check():
+    """Health check endpoint for monitoring."""
+    db_healthy = await db.health_check() if db else False
+    
+    return JSONResponse({
+        "status": "healthy" if db_healthy else "degraded",
+        "database": "healthy" if db_healthy else "unhealthy",
+        "timestamp": datetime.now().isoformat()
+    }, status_code=200 if db_healthy else 503)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -130,6 +193,41 @@ async def query_page(request: Request):
     )
 
 
+@app.get("/anomalies", response_class=HTMLResponse)
+async def anomalies_page(request: Request):
+    """Anomalies page."""
+    anomalies = await db.get_active_anomalies(limit=100)
+    
+    total_anomalies = len(anomalies)
+    critical_count = sum(1 for a in anomalies if isinstance(a, dict) and a.get("severity") == "critical")
+    warning_count = sum(1 for a in anomalies if isinstance(a, dict) and a.get("severity") == "warning")
+    info_count = sum(1 for a in anomalies if isinstance(a, dict) and a.get("severity") == "info")
+    
+    # Convert dict rows to objects for template
+    anomaly_objs = []
+    for anomaly in anomalies:
+        if isinstance(anomaly, dict):
+            class AnomalyObj:
+                def __init__(self, d):
+                    for k, v in d.items():
+                        setattr(self, k, v)
+            
+            anomaly_objs.append(AnomalyObj(anomaly))
+    
+    return templates.TemplateResponse(
+        "anomalies.html",
+        {
+            "request": request,
+            "anomalies": anomaly_objs,
+            "total_anomalies": total_anomalies,
+            "critical_count": critical_count,
+            "warning_count": warning_count,
+            "info_count": info_count,
+            "now": datetime.now()
+        }
+    )
+
+
 @app.post("/query", response_class=HTMLResponse)
 async def query_submit(request: Request, question: str = Form(...)):
     """Handle query submission."""
@@ -177,6 +275,7 @@ async def api_summary():
 @app.get("/api/events")
 async def api_events(hours: int = 24):
     """API: Get recent events."""
+    hours = validate_positive_int(hours, "hours", min_value=1, max_value=8760)  # max 1 year
     events = await db.get_recent_events(hours=hours)
     return JSONResponse({
         "events": [
@@ -196,6 +295,7 @@ async def api_events(hours: int = 24):
 @app.get("/api/traffic")
 async def api_traffic(hours: int = 24):
     """API: Get traffic data."""
+    hours = validate_positive_int(hours, "hours", min_value=1, max_value=8760)
     traffic = await db.get_traffic_by_hour(hours=hours)
     return JSONResponse({"traffic": traffic})
 
@@ -215,6 +315,8 @@ async def api_scan():
 @app.get("/api/device/{mac}")
 async def api_device(mac: str):
     """API: Get device details."""
+    mac = validate_mac_address(mac)
+    
     device = await db.get_device(mac)
     if not device:
         return JSONResponse({"error": "Device not found"}, status_code=404)
@@ -253,6 +355,32 @@ async def api_ranking(days: int = 7):
     """API: Get device rankings."""
     rankings = await analyzer.get_active_devices_ranking(days=days)
     return JSONResponse({"rankings": rankings})
+
+
+@app.get("/api/alerts")
+async def api_alerts():
+    """API: Get active alerts."""
+    if not alert_engine:
+        return JSONResponse({"alerts": [], "error": "Alert engine not initialized"})
+    
+    alerts = await db.get_active_alerts(limit=100)
+    return JSONResponse({
+        "alerts": alerts,
+        "count": len(alerts)
+    })
+
+
+@app.get("/api/anomalies")
+async def api_anomalies():
+    """API: Get detected anomalies."""
+    if not baseline_calc:
+        return JSONResponse({"anomalies": [], "error": "Baseline calculator not initialized"})
+    
+    anomalies = await db.get_active_anomalies(limit=100)
+    return JSONResponse({
+        "anomalies": anomalies,
+        "count": len(anomalies)
+    })
 
 
 def run_web(port: int = 8080, host: str = "0.0.0.0"):

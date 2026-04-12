@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Network Brain - Anomalies</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚨 Network Anomalies</h1>
+            <nav>
+                <a href="/">Dashboard</a>
+                <a href="/devices">Devices</a>
+                <a href="/events">Events</a>
+                <a href="/stats">Statistics</a>
+                <a href="/anomalies" class="active">Anomalies</a>
+                <a href="/query">Query</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="card">
+                <h2>Active Anomalies</h2>
+                {% if anomalies %}
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Device</th>
+                                <th>Type</th>
+                                <th>Severity</th>
+                                <th>Description</th>
+                                <th>Detected</th>
+                                <th>Baseline</th>
+                                <th>Observed</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for anomaly in anomalies %}
+                            <tr class="severity-{{ anomaly.severity|lower }}">
+                                <td>
+                                    <code class="mac">{{ anomaly.device_mac[:17] }}</code>
+                                </td>
+                                <td><strong>{{ anomaly.anomaly_type }}</strong></td>
+                                <td>
+                                    <span class="badge badge-{{ anomaly.severity|lower }}">
+                                        {{ anomaly.severity|upper }}
+                                    </span>
+                                </td>
+                                <td>{{ anomaly.description or '—' }}</td>
+                                <td>{{ anomaly.detected_at.strftime('%Y-%m-%d %H:%M:%S') if anomaly.detected_at else '—' }}</td>
+                                <td>
+                                    {% if anomaly.baseline_value %}
+                                        {{ "%.2f" | format(anomaly.baseline_value / 1_000_000) }} MB
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if anomaly.observed_value %}
+                                        {{ "%.2f" | format(anomaly.observed_value / 1_000_000) }} MB
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if anomaly.confidence_score %}
+                                        {{ "%.0f" | format(anomaly.confidence_score * 100) }}%
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p style="color: #666; font-style: italic;">No anomalies detected in the last 7 days. Network is operating normally.</p>
+                {% endif %}
+            </section>
+
+            <section class="card">
+                <h2>Anomaly Statistics</h2>
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <h3>{{ total_anomalies }}</h3>
+                        <p>Total Anomalies</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 style="color: #e74c3c;">{{ critical_count }}</h3>
+                        <p>Critical</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 style="color: #f39c12;">{{ warning_count }}</h3>
+                        <p>Warnings</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 style="color: #3498db;">{{ info_count }}</h3>
+                        <p>Info</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Last updated: {{ now.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+        </footer>
+    </div>
+
+    <style>
+        .severity-critical {
+            background-color: #fadad3;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .severity-warning {
+            background-color: #fef5e7;
+            border-left: 4px solid #f39c12;
+        }
+
+        .severity-info {
+            background-color: #d6eaf8;
+            border-left: 4px solid #3498db;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .badge-critical {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .badge-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .badge-info {
+            background-color: #3498db;
+            color: white;
+        }
+    </style>
+</body>
+</html>

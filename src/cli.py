@@ -4,6 +4,7 @@ Network Brain CLI and main entry point.
 import asyncio
 import argparse
 import sys
+import logging
 from datetime import datetime
 from rich.console import Console
 from rich.table import Table
@@ -16,16 +17,22 @@ from .discovery import DeviceDiscovery
 from .monitor import EventMonitor, TrafficMonitor
 from .analyzer import UsageAnalyzer
 from .llm import NetworkBrainLLM
+from .config import get_config
+from .logging_config import setup_logging
 
 
 console = Console()
+logger = logging.getLogger('network_brain')
 
 
 class NetworkBrainCLI:
     """Interactive CLI for Network Brain."""
 
-    def __init__(self, dsn: str = "postgresql://postgres:postgres@10.244.253.21:5432/network_brain"):
+    def __init__(self, dsn: str = None):
         # dsn may be a PostgreSQL DSN or a local DB path; only connect if it looks like a DSN
+        if dsn is None:
+            dsn = get_config().database.url
+        
         self._dsn = dsn
         self.db = None
         self.discovery = DeviceDiscovery()

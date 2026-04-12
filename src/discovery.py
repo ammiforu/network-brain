@@ -5,6 +5,7 @@ import asyncio
 import subprocess
 import re
 import json
+import logging
 from datetime import datetime
 from typing import Optional
 try:
@@ -12,6 +13,9 @@ try:
 except Exception:
     # Allow running discovery as a script or package depending on context
     from schemas import Device, DeviceType, ConnectionState
+
+
+logger = logging.getLogger('network_brain')
 
 class MACVendorDB:
     """Local MAC vendor database for quick lookups."""
@@ -272,8 +276,10 @@ class DeviceDiscovery:
                     )
                     devices.append(device)
                     
+        except subprocess.TimeoutExpired:
+            logger.warning("ARP scan timeout")
         except Exception as e:
-            print(f"ARP scan error: {e}")
+            logger.error(f"ARP scan error: {e}", exc_info=True)
         
         return devices
 
@@ -344,7 +350,10 @@ class DeviceDiscovery:
 
     async def discover_all(self) -> list['Device']:
         """Run all discovery methods and merge results."""
+        from .device_classifier import DeviceClassifier
+        
         devices_dict = {}
+        classifier = DeviceClassifier()
         
         arp_devices = await self.scan_arp()
         for device in arp_devices:
@@ -361,7 +370,20 @@ class DeviceDiscovery:
                         existing.vendor = device.vendor
                 else:
                     devices_dict[device.mac_address] = device
-        except:
-            pass
+        except Exception as e:
+            logger.warning(f"arp-scan discovery failed (optional): {e}")
+        
+        # Enhance device classification using classifier
+        for device in devices_dict.values():
+            device_type, os_family, confidence = classifier.classify({
+                "vendor": device.vendor,
+                "hostname": device.hostname,
+                "ip_address": device.ip_address,
+                "mac_address": device.mac_address,
+            })
+            
+            # Update device type if classifier has higher confidence
+            if confidence > 0.6:
+                device.device_type = DeviceType(device_type)
         
         return list(devices_dict.values())

@@ -7,8 +7,6 @@ from datetime import datetime, timedelta
 from typing import Optional
 from collections import defaultdict
 
-from .models import TrafficStats
-
 
 class UsageAnalyzer:
     """Analyzes network usage patterns and trends."""

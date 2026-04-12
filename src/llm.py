@@ -3,6 +3,7 @@ Local LLM integration using Ollama for natural language queries about the networ
 """
 import asyncio
 import json
+import logging
 from datetime import datetime
 from typing import Optional
 from dataclasses import dataclass
@@ -12,6 +13,8 @@ try:
     OLLAMA_AVAILABLE = True
 except ImportError:
     OLLAMA_AVAILABLE = False
+
+logger = logging.getLogger('network_brain')
 
 
 @dataclass
@@ -43,12 +46,16 @@ If a question is about specific device details you don't have, suggest running a
     def __init__(
         self,
         db,
-        model: str = "llama3.2",
-        base_url: str = "http://localhost:11434"
+        model: str = None,
+        base_url: str = None
     ):
+        from .config import get_config
+        
+        config = get_config()
+        
         self.db = db
-        self.model = model
-        self.base_url = base_url
+        self.model = model or config.ollama.model
+        self.base_url = base_url or config.ollama.base_url
         self._available = False
         self._check_availability()
 
@@ -70,12 +77,12 @@ If a question is about specific device details you don't have, suggest running a
         """Check if Ollama LLM is available."""
         return self._available
 
-    def _build_context(self) -> str:
+    async def _build_context(self) -> str:
         """Build context string from network knowledge."""
         context_parts = []
         
         context_parts.append("=== CURRENT NETWORK STATE ===")
-        summary = asyncio.run(self.db.get_network_summary())
+        summary = await self.db.get_network_summary()
         context_parts.append(f"Total devices known: {summary.get('total_devices', 0)}")
         context_parts.append(f"Currently active: {summary.get('active_devices', 0)}")
         context_parts.append(f"Total sessions recorded: {summary.get('total_sessions', 0)}")
@@ -85,7 +92,7 @@ If a question is about specific device details you don't have, suggest running a
             context_parts.append(f"- {dtype}: {count}")
         
         context_parts.append("\n=== RECENT EVENTS (last 24h) ===")
-        recent_events = asyncio.run(self.db.get_recent_events(hours=24, limit=20))
+        recent_events = await self.db.get_recent_events(hours=24, limit=20)
         for event in recent_events[:10]:
             context_parts.append(
                 f"[{event.timestamp.strftime('%Y-%m-%d %H:%M')}] "
@@ -93,7 +100,7 @@ If a question is about specific device details you don't have, suggest running a
             )
         
         context_parts.append("\n=== ALL DEVICES ===")
-        devices = asyncio.run(self.db.get_all_devices())
+        devices = await self.db.get_all_devices()
         for device in devices[:20]:
             status = "ONLINE" if device.connection_state.value == "connected" else "OFFLINE"
             context_parts.append(
@@ -107,12 +114,12 @@ If a question is about specific device details you don't have, suggest running a
         
         return "\n".join(context_parts)
 
-    def _build_traffic_context(self) -> str:
+    async def _build_traffic_context(self) -> str:
         """Build traffic statistics context."""
         context_parts = []
         
         context_parts.append("\n=== TRAFFIC STATISTICS (last 24h) ===")
-        traffic = asyncio.run(self.db.get_traffic_by_hour(hours=24))
+        traffic = await self.db.get_traffic_by_hour(hours=24)
         if traffic:
             total_sent = sum(t["bytes_sent"] for t in traffic)
             total_recv = sum(t["bytes_received"] for t in traffic)
@@ -144,8 +151,8 @@ If a question is about specific device details you don't have, suggest running a
                 query_time_ms=(time.time() - start_time) * 1000
             )
         
-        context = self._build_context()
-        context += self._build_traffic_context()
+        context = await self._build_context()
+        context += await self._build_traffic_context()
         
         messages = [
             {"role": "system", "content": self.SYSTEM_PROMPT},

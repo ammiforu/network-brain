@@ -12,7 +12,7 @@ import json
 
 # Robust imports: prefer package imports when running as a module, fall back to local imports when running from src/ directory
 try:
-    from src.models import Device
+    from src.schemas import Device
     from src.db import Database
 except Exception:
     try:

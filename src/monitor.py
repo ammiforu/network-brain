@@ -4,12 +4,16 @@ Network event monitor for tracking device connections/disconnections.
 import asyncio
 import subprocess
 import re
+import logging
 from datetime import datetime
 from typing import Callable, Optional, Set
 from dataclasses import dataclass, field
 
-from .models import Device, Event, ConnectionState
+from .schemas import Device, Event, ConnectionState
 from .discovery import DeviceDiscovery
+
+
+logger = logging.getLogger('network_brain')
 
 
 @dataclass
@@ -61,16 +65,27 @@ class EventMonitor:
                 pass
 
     async def _monitor_loop(self):
-        """Main monitoring loop."""
+        """Main monitoring loop with error handling and backoff."""
+        consecutive_errors = 0
+        max_consecutive_errors = 3
+        
         while self._running:
             try:
                 await self._check_changes()
+                consecutive_errors = 0  # Reset on success
                 await asyncio.sleep(self.check_interval)
             except asyncio.CancelledError:
+                logger.info("Monitor loop cancelled")
                 break
             except Exception as e:
-                print(f"Monitor error: {e}")
-                await asyncio.sleep(self.check_interval)
+                consecutive_errors += 1
+                logger.error(f"Monitor error (attempt {consecutive_errors}): {e}", exc_info=True)
+                
+                if consecutive_errors >= max_consecutive_errors:
+                    logger.critical(f"Monitor failed {max_consecutive_errors} times in a row, entering backoff mode")
+                    await asyncio.sleep(self.check_interval * 5)  # 5x backoff
+                else:
+                    await asyncio.sleep(self.check_interval)
 
     async def _check_changes(self):
         """Check for network changes and emit events."""
