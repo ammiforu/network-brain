@@ -1,7 +1,7 @@
 ---
 name: copilot-instructions
 description: "Workspace-level Copilot instructions for Network Brain: ensure agents finish tasks end-to-end, run verification/QA, and commit/push changes or create a private repo when none exists."
-applyTo: "**/*"
+applyTo: ["src/**/*.py", "tests.py", "setup.py"]
 ---
 
 # Copilot Instructions — Network Brain
